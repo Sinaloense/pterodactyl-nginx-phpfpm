@@ -1,4 +1,4 @@
-ARG PHP_VERSION=8.5
+ARG PHP_VERSION=8.6
 
 FROM php:${PHP_VERSION}-fpm-trixie
 
