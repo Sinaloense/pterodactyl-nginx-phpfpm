@@ -19,7 +19,7 @@ Este repositorio provee lo necesario para correr Nginx como parte de un servidor
 - `Spatie media library optimization tools` integrado.
 - Logs rotados automáticamente.
 - Versión de Nginx: `nginx/1.18`.
-- Versiónes de PHP: `7.4.33 https://github.com/remicollet/php-src-security/commit/34a45b97de556bf436ed41b9ae2e10004973b339`.
+- Versiónes de PHP: `7.4.33 https://github.com/remicollet/php-src-security/commit/acc72f72a44ad321bab38f37d4bd80c369db1b08`.
 
 ## Requisitos:
 
