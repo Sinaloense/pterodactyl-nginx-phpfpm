@@ -6,10 +6,10 @@ LABEL maintainer="Manuel Martinez <sina@serverscstrike.com>"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+COPY --from=ghcr.io/mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+
 RUN apt-get update && apt-get install --no-install-recommends -y \
     tini nginx wget zip unzip git jpegoptim optipng pngquant gifsicle libavif-bin ghostscript \
-    && curl -fsSL -o /usr/local/bin/install-php-extensions https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions \
-    && chmod +x /usr/local/bin/install-php-extensions \
     && OPCACHE_EXT=$(php -r 'echo version_compare(PHP_VERSION, "8.5.0", "<") ? "opcache" : "";') \
     && install-php-extensions bcmath bz2 exif gd gmp intl mysqli $OPCACHE_EXT pcntl pdo_mysql pdo_pgsql pgsql soap sockets zip \
     imagick maxminddb memcached mongodb redis \
