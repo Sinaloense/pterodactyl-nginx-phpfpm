@@ -34,42 +34,52 @@ RUN ./buildconf --force && \
     --with-fpm-user=container \
     --with-fpm-group=container \
     --enable-mbstring \
-    --enable-bcmath \
-    --enable-sockets \
-    --enable-soap \
-    --enable-intl \
-    --enable-opcache \
-    --enable-exif \
     --with-openssl \
     --with-curl \
     --with-zlib \
-    --with-bz2 \
-    --with-zip \
-    --with-gmp \
     --with-readline \
-    --with-pdo-mysql \
-    --with-mysqli \
-    --with-pdo-pgsql \
-    --with-pgsql \
     --with-sodium \
     --with-password-argon2 \
-    --enable-gd \
+    --disable-short-tags \
+    --without-pear \
     --with-jpeg \
     --with-webp \
     --with-freetype \
-    --disable-short-tags \
-    --with-pear \
+    --enable-bcmath \
+    --with-bz2 \
+    --enable-exif \
+    --enable-gd \
+    --with-gmp \
+    --enable-intl \
+    --with-mysqli \
+    --enable-opcache \
+    --enable-pcntl \
+    --with-pdo-mysql \
+    --with-pdo-pgsql \
+    --with-pgsql \
+    --enable-soap \
+    --enable-sockets \
+    --with-zip \
     && make -j"$(nproc)" \
     && make install
 
-# Instalar módulos PECL adicionales y habilitarlos
-RUN mkdir -p /usr/local/etc/php/conf.d && \
-    pecl channel-update pecl.php.net && \
-    pecl install imagick-3.7.0 memcached-3.2.0 mongodb-1.16.2 maxminddb-1.11.1 && \
+# Instalar módulos PECL adicionales con phpize (sin depender de PEAR/PECL) y habilitarlos
+RUN set -e && \
+    mkdir -p /usr/local/etc/php/conf.d /tmp/pecl && \
+    cd /tmp/pecl && \
+    for pkg in imagick-3.8.1 maxminddb-1.15.0 memcached-3.4.0 mongodb-1.20.1 redis-6.3.0; do \
+        curl -fsSL "https://pecl.php.net/get/${pkg}.tgz" -o "${pkg}.tgz"; \
+        tar -xzf "${pkg}.tgz"; \
+        src_dir="/tmp/pecl/${pkg}"; \
+        if [ -f "${src_dir}/ext/config.m4" ]; then src_dir="${src_dir}/ext"; fi; \
+        (cd "$src_dir" && phpize && ./configure && make -j"$(nproc)" && make install); \
+    done && \
+    rm -rf /tmp/pecl && \
     echo "extension=imagick.so" > /usr/local/etc/php/conf.d/20-imagick.ini && \
+    echo "extension=maxminddb.so" > /usr/local/etc/php/conf.d/20-maxminddb.ini && \
     echo "extension=memcached.so" > /usr/local/etc/php/conf.d/20-memcached.ini && \
     echo "extension=mongodb.so" > /usr/local/etc/php/conf.d/20-mongodb.ini && \
-    echo "extension=maxminddb.so" > /usr/local/etc/php/conf.d/20-maxminddb.ini && \
+    echo "extension=redis.so" > /usr/local/etc/php/conf.d/20-redis.ini && \
     echo "zend_extension=opcache.so" > /usr/local/etc/php/conf.d/10-opcache.ini && \
     echo "opcache.enable=1" >> /usr/local/etc/php/conf.d/10-opcache.ini
 
